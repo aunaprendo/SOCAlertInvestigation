@@ -1,0 +1,32 @@
+# =====================================================================
+# target-netplan.yaml  —  Ubuntu TARGET VM (victim box)
+# Lab: Kali attacker / Ubuntu target / Wazuh SIEM on UTM (Apple Silicon)
+#
+# Live location on the VM:  /etc/netplan/01-lab-static.yaml
+# Permissions:              sudo chmod 600 /etc/netplan/01-lab-static.yaml
+# Test safely:              sudo netplan try     (auto-reverts in 120s if you lose access)
+# Apply:                    sudo netplan apply
+# Verify:                   ip -br a   &&   ip route
+#
+# LAB IP PLAN (host-only network)
+#   Kali attacker   192.168.128.10
+#   Ubuntu target   192.168.128.20   <-- this file
+#   Wazuh SIEM      192.168.128.30
+#
+# Design decision: the target has NO default gateway and NO DNS.
+# It is deliberately weakened, so it must not be able to reach the
+# internet or the home LAN. It only talks to Kali and the SIEM.
+# =====================================================================
+
+network:
+  version: 2
+  renderer: networkd            # Ubuntu Server default; use NetworkManager on Desktop
+
+  ethernets:
+    enp0s1:                     # CHANGE ME: confirm with `ip -br a` (UTM often uses enp0s1)
+      dhcp4: false              # static, so the IP never changes between sessions
+      dhcp6: false
+      addresses:
+        - 192.168.128.20/24     # CHANGE ME if your host-only subnet differs
+      # No "routes:" / "gateway4:" block on purpose -> no route off the lab subnet
+      # No "nameservers:" block on purpose -> no DNS, no outbound name lookups
