@@ -1,0 +1,10 @@
+network:
+  ethernets:
+    enp0s1:
+      dhcp4: false
+      dhcp6: false
+      addresses: [192.168.128.4/24]
+      match:
+        macaddress: "xx:xx:xx:xx:xx:xx" # redacted
+      set-name: enp0s1
+  version: 2

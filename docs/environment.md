@@ -1,6 +1,6 @@
 # Lab Environment
 
-**Last verified:** 2026-12-09T20:27:33Z
+**Last verified:** 2026-12-09T20:27:33Z TODO
 
 All dates and times are UTC, ISO 8601 (YYYY-MM-DD, or YYYY-MM-DDTHH:MM:SSZ).
 
@@ -63,14 +63,13 @@ _Figure: Lab network and traffic flows._
 
 - **Network:** All VMs are on a UTM **host-only** network. They can reach each
   other and the host, but not the internet or my home network.
-- **SIEM internet access:** `wazuh-siem` had temporary internet access only
-  to install packages. Removed on 2026-12-09 by switching its adapter to host-only.
+- **Internet access:** All VMs had temporary internet access to install packages and enroll the agent, then were switched to host-only with static IPs before the baseline snapshot. Kali static IP set with NetworkManager (nmcli).
 - **Scope:** All attacks and scans targeted only VMs I own in this lab.
   Nothing outside `192.168.128.0/24` was scanned or attacked.
 - **Credentials:** Lab-only passwords, not reused anywhere else. None are
   stored in this repo.
 - **Snapshots:** Clean snapshot of each VM taken before testing so it can be
-  reset. All three VMs use the same snapshot: `2026-12-09_preAttackBaseline` (taken 2026-12-09).
+  reset. All three VMs use the same snapshot: `2026-12-09-baseline` (taken 2026-12-09).
 
 ### How I verified isolation
 
@@ -95,7 +94,7 @@ ping -c 2 192.168.128.6
 ## 6. Data Sanitization
 
 Before publishing screenshots, logs or alert exports, I:
-(Last checked: 2026-12-09)
+(Last checked: TODO)
 
 - [ ] Confirmed only lab hostnames / usernames appear (no personal Mac username, computer name or email)
 - [ ] Confirmed no home-network IPs, MAC addresses, or public IPs appear
@@ -116,15 +115,18 @@ Before publishing screenshots, logs or alert exports, I:
 - **No time sync:** with internet removed, the VMs can't reach NTP servers (verified with `timedatectl`), so timestamps can drift. In production all hosts would sync to a trusted time source so events correlate correctly.
 - **Single-node Wazuh with limited resources:** manager, indexer and dashboard all run on one 8 GB VM. In production I would split them and run redundant copies.
 - **Detection bias:** I built both the attacks and the detections, so detections were tested against attacks I designed. Real attackers behave differently.
+- **SCA (CIS benchmark):** checks don't run on the target, Wazuh 4.14.11 has no policy for Ubuntu 26.04.
 
 ---
 
 ## 8. Change Log
 
-| Date       | Change                                                        |
-| ---------- | ------------------------------------------------------------- |
-| 2026-12-08 | Initial lab build: three VMs created in UTM (see section 1)   |
-| 2026-12-08 | Installed Wazuh and enrolled the target agent (see section 3) |
-| 2026-12-09 | Removed internet access from the SIEM (see section 5)         |
-| 2026-12-09 | Verified isolation (see section 5)                            |
-| 2026-12-09 | Baseline snapshots taken (see section 5)                      |
+| Date       | Change                                                         |
+| ---------- | -------------------------------------------------------------- |
+| 2026-12-08 | Initial lab build: three VMs created in UTM (see section 1)    |
+| 2026-12-08 | Installed Wazuh and enrolled the target agent (see section 3)  |
+| 2026-12-09 | Removed internet access from the SIEM (see section 5)          |
+| 2026-12-09 | Verified isolation (see section 5)                             |
+| 2026-12-09 | Baseline snapshots taken (see section 5)                       |
+| 2026-12-10 | Removed duplicate audit.log entry from agent ossec.conf        |
+| TODO       | Snapshot taken right after exercise 001, before investigation. |

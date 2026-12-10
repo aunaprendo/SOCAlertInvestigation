@@ -1,0 +1,5 @@
+-a always,exit -F arch=b64 -S execve -k exec_commands
+-w /etc/passwd -p wa -k user_changes
+-w /etc/shadow -p wa -k user_changes
+-w /etc/crontab -p wa -k cron_changes
+-w /var/spool/cron/ -p wa -k cron_changes
