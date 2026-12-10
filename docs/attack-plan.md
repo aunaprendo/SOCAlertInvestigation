@@ -1,4 +1,4 @@
-# Attack Plan — IR-2026-001: SSH Brute Force to Persistence
+# Attack Plan — IR-2026-001: SSH Dictionary Attack to Persistence
 
 > **What this document is:** the ground truth for my SOC Alert & Endpoint Security
 > Investigation project. It records what I actually did as the attacker, step by step,
@@ -29,35 +29,34 @@
 
 ### Clock check (before starting)
 
-The VMs have no NTP (see environment.md, Known Limitations), so I check the clocks
-before starting and record any drift. Run `date -u` on each VM at roughly the same moment.
+The VMs have no NTP (see [environment.md](environment.md#7-known-limitations)), so I check the clocks
+before starting and record any drift.
 
-| VM              | `date -u` output | Drift vs Kali |
+| VM              | `date -u` output | Drift vs SIEM |
 | --------------- | ---------------- | ------------- |
 | `KaliLinuxLab`  | TODO             | —             |
 | `triceratarget` | TODO             | TODO          |
 | `wazuh-siem`    | TODO             | TODO          |
 
-All times in this document are **UTC, taken from Kali** (`date -u`).
+All times in this document are **UTC**
 
 ---
 
 ## 2. Objective
 
-TODO: one or two sentences, written like a threat-intel summary. For example:
-"Gain access to the target over SSH by guessing a weak password, explore the system,
-and set up persistence that survives a reboot."
+Gain access to the target over SSH with a dictionary attack, explore the system,
+and set up persistence that survives a reboot.
 
 ---
 
 ## 3. Target Preparation (deliberate weaknesses)
 
 > Lab only. These settings make the target vulnerable on purpose.
-> **Never use them on a real system.** How I'd fix each one is in the incident report's
-> recommendations.
+> How I'd fix each one is in the incident report's recommendations.
 
-**Done before or after the baseline snapshot:** TODO
-_(If after, restoring `2026-12-09-baseline` undoes these changes.)_
+**Done after the baseline snapshot:**
+
+1. resetting user password to week password.
 
 ### 3.1 SSH settings changed
 
@@ -103,9 +102,19 @@ sudo sshd -T | grep -Ei 'passwordauth|permitroot|maxauthtries|loglevel'
 
 ### 3.3 Test account
 
-| Account   | Purpose                              | Password                                                            |
-| --------- | ------------------------------------ | ------------------------------------------------------------------- |
-| `labuser` | Weak-password target for brute force | **Not stored in this repo.** TODO: say where the wordlist came from |
+| Account   | Purpose                                        | Password                                                                                                                                   |
+| --------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `labuser` | Weak-password target for the dictionary attack | Password is deliberately weak and **not committed to this repo**; it lives only in `~/lab-wordlist.txt` on the Kali host (`KaliLinuxLab`). |
+
+### 3.4 Sudo misconfiguration (privilege-escalation path)
+
+A fresh labuser has no sudo rights, so this is added on purpose to give a realistic privesc path. It grants labuser passwordless sudo on a single binary (find) that can spawn a shell — a classic GTFOBins-style breakout.
+
+```bash
+echo 'labuser ALL=(ALL) NOPASSWD: /usr/bin/find' | sudo tee /etc/sudoers.d/labuser
+sudo chmod 440 /etc/sudoers.d/labuser
+sudo visudo -c   # syntax check
+```
 
 ---
 
@@ -114,19 +123,29 @@ sudo sshd -T | grep -Ei 'passwordauth|permitroot|maxauthtries|loglevel'
 One row per action. The **UTC time** is what I'll line up against Wazuh later.
 Describe the action and intent in plain English, not the full command.
 
-| #   | Time (UTC) | Phase                | ATT&CK        | What I did                                                                                              | Ran from    | Evidence I expect on the target         |
-| --- | ---------- | -------------------- | ------------- | ------------------------------------------------------------------------------------------------------- | ----------- | --------------------------------------- |
-| 0   | 16:31:49   | Pre-check            | —             | Pipeline test: one wrong-password SSH login to confirm Wazuh receives SSH logs. Not part of the attack. | Kali→target | "Failed password" line, Wazuh alert     |
-| 1   | TODO       | Reconnaissance       | T1046         | Scanned the target for open ports                                                                       | Kali        | Connection attempts in auth.log / none? |
-| 2   | TODO       | Credential Access    | T1110.001     | Guessed `labuser`'s SSH password                                                                        | Kali        | Many "Failed password" lines            |
-| 3   | TODO       | Initial Access       | T1078.003     | Logged in over SSH as `labuser`                                                                         | Kali→target | "Accepted password" line                |
-| 4   | TODO       | Discovery            | T1082 / T1033 | Ran `whoami`, `id`, `uname -a`                                                                          | target      | auditd `exec_commands` events           |
-| 5   | TODO       | Privilege Escalation | T1548         | TODO                                                                                                    | target      | sudo entries in auth.log                |
-| 6   | TODO       | Persistence          | T1053.003     | TODO (e.g. added a cron job)                                                                            | target      | Wazuh FIM alert on cron path            |
+| #   | Time (UTC) | Phase                | ATT&CK        | What I did                                                                                                                                                                               | Ran from    | Evidence I expect on the target                                                                                                                    |
+| --- | ---------- | -------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0   | 16:31:49   | Pre-check            | —             | Pipeline test: one wrong-password SSH login to confirm Wazuh receives SSH logs. Not part of the attack.                                                                                  | Kali→target | "Failed password" line, Wazuh alert                                                                                                                |
+| 1   | TODO       | Discovery            | T1046         | `nmap -sV -p 22` against target to confirm SSH open + version                                                                                                                            | Kali        | -sS and -sT: nothing in auth.log, then -sV: "Connection closed by <kali-IP> port <n>" (connection event, not an auth attempt) — see Detection gaps |
+| 2   | TODO       | Credential Access    | T1110.001     | `hydra -l labuser -P ~/lab-wordlist.txt -t 4 -f -V ssh://192.168.128.4` against target to determine correct password                                                                     | Kali        | Many "Failed password for labuser" lines, then one success                                                                                         |
+| 3   | TODO       | Initial Access       | T1078.003     | Logged in over SSH as `labuser` with `ssh labuser@192.168.128.4` using password found during reconnaissance                                                                              | Kali→target | one "Accepted password for labuser" line                                                                                                           |
+| 4   | TODO       | Discovery            | T1082 / T1033 | Ran `whoami`, `id`, `uname -a`                                                                                                                                                           | target      | auditd `exec_commands` events                                                                                                                      |
+| 5   | TODO       | Privilege Escalation | T1548.003     | Ran sudo -l to enumerate sudo rights, found passwordless find, used it to break out to a root shell                                                                                      | target      | sudo entries + COMMAND=/usr/bin/find in auth.log; auditd execve for the spawned shell                                                              |
+| 6   | TODO       | Credential Access    | T1003.008     | On the target as root — copy two files out: `cp /etc/passwd /tmp/passwd.txt` and `cp /etc/shadow /tmp/shadow.txt`, then transfer both back to Kali                                       | target      | ???                                                                                                                                                |
+| 7   | TODO       | Credential Access    | T1110.002     | `unshadow passwd.txt shadow.txt > hashes.txt` to merge files, then `john --wordlist=/usr/share/wordlists/rockyou.txt hashes.txt` then `john --show hashes.txt` to show cracked passwords | Kali        | ???                                                                                                                                                |
+| 8   | TODO       | Persistence          | T1053.003     | TODO (e.g. added a cron job)                                                                                                                                                             | target      | Wazuh FIM alert on cron path                                                                                                                       |
 
 TODO: add, remove or reorder rows to match what I actually do.
 
 **Screenshots:** name them by row number, e.g. `screenshots/attack/02-hydra-success.png`.
+
+### 4.1 Detection gaps / visibility notes
+
+Observations where the attack produced little or no evidence — the analyst-side takeaways.
+
+- **Recon is near-invisible to host logs.** Tested all three scan types against the target while tailing auth.log: SYN scan (-sS) and connect scan (-sT) produced nothing — neither completes an SSH session, so there's no auth event to log. Only the version scan (-sV) left a trace ("Connection closed by <kali> port <n>"), because it reads the SSH banner and so engages the service. None of the three produced a failed-auth line. TODO Network capture (Wireshark, tcp.port == 22) sees all three regardless — host-only detection is partly blind to recon. [tested 2026-12-10]
+- \_(cron FIM path — fill in after persistence step)\_TODO
+- \_(auditd execve on privesc shell — fill in after step 5)\_TODO
 
 ---
 
