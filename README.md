@@ -61,3 +61,4 @@ socAlertInvestigation/
 <!-- prettier-ignore-end -->
 
 A note that the lab environment is simulated and the data is sanitized
+See [lab-setup/environment.md](lab-setup/environment.md) for the full lab setup.

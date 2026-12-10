@@ -1,0 +1,21 @@
+{
+  "cSpell.words": [
+    "auditctl",
+    "auditd",
+    "authlog",
+    "bruteforce",
+    "dpkg",
+    "exiftool",
+    "hostnames",
+    "iocs",
+    "netplan",
+    "Nmap",
+    "nmcli",
+    "ossec",
+    "siem",
+    "triceratarget",
+    "virt",
+    "Wazuh",
+    "wireshark"
+  ]
+}
