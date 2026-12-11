@@ -46,6 +46,9 @@ _Figure: The three lab VMs running in UTM on Apple Silicon (ARM64)._
 | John           | `KaliLinuxLab`  | 1.9.0-Jumbo-1+git20261116-0kali1 | `dpkg-query -W john`                     |
 | Wireshark      | `KaliLinuxLab`  | 4.6.10-1                         | `dpkg-query -W wireshark`                |
 | Hydra          | `KaliLinuxLab`  | 9.7-2                            | `dpkg-query -W hydra`                    |
+| Netcat         | `KaliLinuxLab`  | traditional 1.10-50.1+b1         | `dpkg-query -W 'netcat*'`                |
+
+> **Note on Wireshark:** used only as a manual evidence-collection tool for the exercise, run on `KaliLinuxLab` (not installed on the target, to keep the target baseline clean). The capture is started by hand before the attack and stopped after. In a real SOC the equivalent is an always-on network sensor (e.g. a SPAN/TAP feeding an IDS); Wireshark is the lab stand-in here, mirroring how Wazuh is my always-on host monitoring.
 
 ![Wazuh agent active](../screenshots/lab-setup/wazuh-agents-active.png)
 _Figure: Ubuntu target enrolled and reporting to the Wazuh manager._
