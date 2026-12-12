@@ -1,6 +1,6 @@
 # Lab Environment
 
-**Last verified:** 2026-12-09T20:27:33Z TODO
+**Last verified:** 2026-12-11T22:07:39Z TODO
 
 All dates and times are UTC, ISO 8601 (YYYY-MM-DD, or YYYY-MM-DDTHH:MM:SSZ).
 
@@ -133,4 +133,4 @@ Before publishing screenshots, logs or alert exports, I:
 | 2026-12-09 | Verified isolation (see section 5)                             |
 | 2026-12-09 | Baseline snapshots taken (see section 5)                       |
 | 2026-12-10 | Removed duplicate audit.log entry from agent ossec.conf        |
-| TODO       | Snapshot taken right after exercise 001, before investigation. |
+| 2026-12-11 | Snapshot taken right after exercise 001, before investigation. |
