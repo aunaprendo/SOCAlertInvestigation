@@ -8,7 +8,7 @@ I attacked a Linux server in an isolated lab, then switched roles and investigat
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Incident**      | Password guessing over SSH led to root access, stolen password hashes and a reverse shell that survived reboot                                                                     |
 | **Time to root**  | 4 min 39 s after the first failed login                                                                                                                                            |
-| **Highest alert** | Level 5, with **zero** alerts at level 12 or above during the whole intrusion                                                                                                      |
+| **Highest alert** | Attack-related alerts never rose above level 5, and zero alerts reached level 12+. The only level 7 alerts were rootcheck false positives.                                         |
 | **Outcome**       | Full attack chain rebuilt from host and network evidence; 6 detection gaps identified with fixes                                                                                   |
 | **Deliverables**  | [Incident report (PDF)](investigation/report-IR-2026-001.pdf) · [Investigation tracker](investigation/tracker-IR-2026-001.xlsx) · [Packet capture](investigation/IR-2026-001.pcap) |
 
@@ -32,10 +32,10 @@ _auditd, session 34: `whoami` → `sudo find … -exec /bin/sh` (root) → `cp /
 
 ## Skills Demonstrated
 
-- **Alert triage:** started from a single level 5 alert and identified why it was worth escalating
+- **Alert triage:** started from a single level 5 alert, identified why it was worth escalating, and ruled out 20 level 7 false positives
 - **Endpoint investigation:** process execution and session tracking with `ausearch` / `aureport`, plus `journalctl`
 - **Network analysis:** scan, exfiltration and reverse shell traffic with `tshark`; corrected clock drift across sources
-- **Threat hunting:** 16 documented queries across Wazuh, auditd, journald and tshark ([report Appendix A](investigation/report-IR-2026-001.pdf))
+- **Threat hunting:** 18 documented queries across Wazuh, auditd, journald and tshark ([report Appendix A](investigation/report-IR-2026-001.pdf))
 - **MITRE ATT&CK mapping:** 14 techniques across 10 tactics, each tied to evidence
 - **IOC extraction:** network and host indicators with SHA256 hashes
 - **Incident response:** containment, eradication and recovery plan, with the reasoning for the order
@@ -62,16 +62,16 @@ Full build details, versions, isolation checks and known limitations: [docs/envi
 
 ## Attack Chain
 
-| Stage                | What happened                                                      | ATT&CK                  | Seen by Wazuh?     |
-| -------------------- | ------------------------------------------------------------------ | ----------------------- | ------------------ |
-| Recon                | Nmap scan and SSH banner grab                                      | T1046                   | No (pcap only)     |
-| Credential access    | Hydra password guessing against `labuser`                          | T1110.001               | Yes, level 5       |
-| Initial access       | SSH login with the guessed password                                | T1078.003               | Yes, level 3       |
-| Discovery            | `whoami`, `id`, `uname -a`, `sudo -l`                              | T1033, T1082, T1069.001 | No (auditd only)   |
-| Privilege escalation | `sudo find … -exec /bin/sh` shell escape                           | T1548.003               | Yes, level 4       |
-| Credential theft     | Copied `/etc/passwd` + `/etc/shadow`, sent out by `scp`            | T1003.008, T1048        | No (auditd + pcap) |
-| Persistence          | `/etc/cron.d/persist` root reverse shell to port 4444 every minute | T1053.003, T1571        | No (auditd + pcap) |
-| Reboot test          | Backdoor reconnected after reboot                                  | T1529                   | No (journald only) |
+| Stage                | What happened                                                      | ATT&CK                  | Seen by Wazuh?                                    |
+| -------------------- | ------------------------------------------------------------------ | ----------------------- | ------------------------------------------------- |
+| Recon                | Nmap scan and SSH banner grab                                      | T1046                   | No (pcap only)                                    |
+| Credential access    | Hydra password guessing against `labuser`                          | T1110.001               | Yes, level 5                                      |
+| Initial access       | SSH login with the guessed password                                | T1078.003               | Yes, level 3                                      |
+| Discovery            | `whoami`, `id`, `uname -a`, `sudo -l`                              | T1033, T1082, T1069.001 | No (auditd only)                                  |
+| Privilege escalation | `sudo find … -exec /bin/sh` shell escape                           | T1548.003               | Yes, level 4                                      |
+| Credential theft     | Copied `/etc/passwd` + `/etc/shadow`, sent out by `scp`            | T1003.008, T1048        | No (auditd + pcap)                                |
+| Persistence          | `/etc/cron.d/persist` root reverse shell to port 4444 every minute | T1053.003, T1571        | Partly: sudo edit at level 3; file missed by FIM. |
+| Reboot test          | Backdoor reconnected after reboot                                  | T1529                   | No (journald only)                                |
 
 Full mapping, timeline and IOCs are in the [incident report](investigation/report-IR-2026-001.pdf).
 
