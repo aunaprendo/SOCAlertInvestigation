@@ -7,41 +7,39 @@ Lab details are in [environment.md](environment.md).
 
 ## TS-001: Wazuh dashboard unreachable and agent disconnected
 
-**Date:** 2026-12-9 **VM:** `wazuh-siem`
+**Date:** 2026-12-09 **VM:** `wazuh-siem`
 
 **Problem:** The wazuh dashboard was unreachable due to the ip address changing, caused by switching network modes between host-only and shared network.
 
 **How I found the cause:** After switching `wazuh-siem` to host-only, I checked the wazuh dashboard and was unable to reach it. I then:
 
-1. Ran `ip a` and noted the ip address changed form when it was initially set up.
-2. Connected to the wazuh dashboard with hew ip address and noted the agent was disconnected.
+1. Ran `ip a` and noted the ip address changed from when it was initially set up.
+2. Connected to the wazuh dashboard with the new ip address and noted the agent was disconnected.
 
 **Fix:** Stopped Ubuntu's cloud-init from rewriting network config on reboot:
 
 1. Ran `echo "network: {config: disabled}" | sudo tee /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg`.
 2. Edited network file `sudo nano /etc/netplan/50-cloud-init.yaml`. Changed dhcp4 to false.
-3. Saved and applied changed with `sudo chmod 600 /etc/netplan/50-cloud-init.yaml` and `sudo netplan apply`.
+3. Saved and applied changes with `sudo chmod 600 /etc/netplan/50-cloud-init.yaml` and `sudo netplan apply`.
 4. Verified the new ip address with `ip a` and pointed the agent on `triceratarget` to the new IP by running `sudo nano /var/ossec/etc/ossec.conf` on `triceratarget` and editing the associated address block.
 5. Restarted the agent on `triceratarget` with `sudo systemctl restart wazuh-agent` and verified connection with `ping`.
 6. Checked the wazuh dashboard and verified agent was now showing as active.
 
-**Lesson:** Switching network modes repeatedly caused confusion. Changing IP's can impact labs. Next time: install everything first, then isolate once and apply static IPs, then snapshot.
+**Lesson:** Switching network modes repeatedly caused confusion. Changing IPs can impact labs. Next time: install everything first, then isolate once and apply static IPs, then snapshot.
 
 ---
 
 ## TS-002: Timestamps out of sync due to clock drift on endpoint
 
-**Date:** 2026-12-9 **VMs:** `triceratarget`
+**Date:** 2026-12-09 **VMs:** `triceratarget`
 
 **Problem:** After fixing problem TS-001 I went to check that the wazuh agent was reporting back to the dashboard. When I ran `whoami` and checked the dashboard threats for audits, the timestamps did not align with when I ran the test.
 
-**How I found the cause:** By running `date -u` on all three VMs I determined `triceratarget` was 4 hours behind due to being previously paused. Since the dashboard stamps each event with the time the SIEM received it, but the raw audit log inside the event carried the target's (wrong) clock. The two didn't line up.
+**How I found the cause:** By running `date -u` on all three VMs I determined `triceratarget` was 4 hours behind due to being previously paused. The dashboard stamps each event with the time the SIEM received it, but the raw audit log inside the event carried the target's (wrong) clock, so the two didn't line up. The two didn't line up.
 
-**Fix:** Ran a full cold boot on `triceratarget` using `sudo shutdown now`. Then i turned it back on and reran `date -u` on all three VMs, verifying they matched.
+**Fix:** Ran a full cold boot on `triceratarget` using `sudo shutdown now`. Then I turned it back on and reran `date -u` on all three VMs, verifying they matched.
 
 **Lesson:** Before every attack run `date -u` to verify alignment on all VMs.
-
----
 
 ---
 
@@ -67,7 +65,7 @@ Converting meant fixing Kali's drift _and_ changing time zones (adjusting by 5 a
 3. Used `sudo ausearch -c whoami ; sudo ausearch -c id ; sudo ausearch -c uname` to determine when I ran specific commands for the fourth step in my attack.
 4. Used `sudo journalctl --utc _COMM=sudo` to determine when I escalated privileges to root for the fifth step in my attack.
 5. Used `sudo ausearch -c cp -ts today` to determine when I copied over files for the sixth step in my attack.
-6. Used `date -u -d @$(stat -c %Y /etc/cron.d/persist)` to determine when I created the cron task for the eighth step in my attack.
+6. Used `date -u -d @$(stat -c %Y /etc/cron.d/persist)` to determine when I created the cron task for the seventh step in my attack.
 
 **Lesson:** Make timestamps visible _before_ the attack starts, keep every VM on UTC, and log everything in one format. Fixing times afterwards costs more time than the attack itself.
 

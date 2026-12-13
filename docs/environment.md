@@ -1,6 +1,6 @@
 # Lab Environment
 
-**Last verified:** 2026-12-11T22:07:39Z TODO
+**Last verified:** 2026-12-13T04:54:36Z
 
 All dates and times are UTC, ISO 8601 (YYYY-MM-DD, or YYYY-MM-DDTHH:MM:SSZ).
 
@@ -98,13 +98,13 @@ ping -c 2 192.168.128.6
 ## 6. Data Sanitization
 
 Before publishing screenshots, logs or alert exports, I:
-(Last checked: TODO)
+(Last checked: 2026-12-12)
 
-- [ ] Confirmed only lab hostnames / usernames appear (no personal Mac username, computer name or email)
-- [ ] Confirmed no home-network IPs, MAC addresses, or public IPs appear
-- [ ] Removed or blurred passwords, API keys, tokens and Wazuh agent keys
-- [ ] Checked screenshots for browser tabs, notifications or personal info
-- [ ] Stripped file metadata from images (`exiftool -all= file.png`)
+- [x] Confirmed only lab hostnames / usernames appear (no personal Mac username, computer name or email)
+- [x] Confirmed no home-network IPs, MAC addresses, or public IPs appear
+- [x] Removed or blurred passwords, API keys, tokens and Wazuh agent keys
+- [x] Checked screenshots for browser tabs, notifications or personal info
+- [x] Stripped file metadata from images (`exiftool -all= file.png`)
 
 ---
 
