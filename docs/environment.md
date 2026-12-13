@@ -16,7 +16,7 @@ All dates and times are UTC, ISO 8601 (YYYY-MM-DD, or YYYY-MM-DDTHH:MM:SSZ).
 
 ![UTM VM inventory](../screenshots/lab-setup/utm-vm-list.png)
 
-_Figure: The three lab VMs running in UTM on Apple Silicon (ARM64)._
+_Figure 1: The three lab VMs running in UTM on Apple Silicon (ARM64)._
 
 ---
 
@@ -51,7 +51,7 @@ _Figure: The three lab VMs running in UTM on Apple Silicon (ARM64)._
 > **Note on Wireshark:** used only as a manual evidence-collection tool for the exercise, run on `KaliLinuxLab` (not installed on the target, to keep the target baseline clean). The capture is started by hand before the attack and stopped after. In a real SOC the equivalent is an always-on network sensor (e.g. a SPAN/TAP feeding an IDS); Wireshark is the lab stand-in here, mirroring how Wazuh is my always-on host monitoring.
 
 ![Wazuh agent active](../screenshots/lab-setup/wazuh-agents-active.png)
-_Figure: Ubuntu target enrolled and reporting to the Wazuh manager._
+_Figure 2: Ubuntu target enrolled and reporting to the Wazuh manager._
 
 ---
 
@@ -59,7 +59,7 @@ _Figure: Ubuntu target enrolled and reporting to the Wazuh manager._
 
 ![Network diagram: three VMs on UTM host-only network 192.168.128.0/24 with no route to internet or home LAN. KaliLinuxLab (.2, attacker) sends attack traffic to triceratarget (.4, target, Wazuh agent), which sends logs over TCP 1514 to wazuh-siem (.6, Wazuh manager, indexer and dashboard on HTTPS 443).](../screenshots/lab-setup/network-diagram.svg)
 
-_Figure: Lab network and traffic flows._
+_Figure 3: Lab network and traffic flows._
 
 ---
 

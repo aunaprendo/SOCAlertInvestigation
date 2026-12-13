@@ -122,17 +122,17 @@ One row per action. The **UTC time** to be compared against Wazuh.
 
 **Screenshots:**
 
-![Hydra dictionary attack](../screenshots/04-attacker-view/04-01-hydra-cracked.png)
+![Hydra dictionary attack](../screenshots/03-attacker-view/03-01-hydra-cracked.png)
 
-_Figure: Row 2 — Hydra dictionary attack against ssh://192.168.128.4. Running hydra -l labuser -P ~/lab-wordlist.txt -t 4 -f -V from the Kali host, it recovers a valid labuser password (credential redacted) and reports 1 valid password found before stopping on first hit (-f). On-screen Kali clock reads 15:14:59–15:15:00 local (Kali clock runs 8h40m fast on a UTC−5 zone — net +3h40m, so subtract 3h40m); this maps to ~11:35 UTC in the timeline._
+_Figure 1: Row 2 — Hydra dictionary attack against ssh://192.168.128.4. Running hydra -l labuser -P ~/lab-wordlist.txt -t 4 -f -V from the Kali host, it recovers a valid labuser password (credential redacted) and reports 1 valid password found before stopping on first hit (-f). On-screen Kali clock reads 15:14:59–15:15:00 local (Kali clock runs 8h40m fast on a UTC−5 zone — net +3h40m, so subtract 3h40m); this maps to ~11:35 UTC in the timeline._
 
-![Break out to root shell](../screenshots/04-attacker-view/04-02-privilege-escalation.png)
+![Break out to root shell](../screenshots/03-attacker-view/03-02-privilege-escalation.png)
 
-_Figure: Rows 3–5 — Post-login activity in the labuser SSH session on triceratarget. Discovery (whoami, id, uname -a) confirms an unprivileged user (uid=1001) on Ubuntu (Row 4, T1082/T1033). sudo -l reveals the planted (ALL) NOPASSWD: /usr/bin/find rule, and sudo find /etc/hostname -exec /bin/sh \; breaks out to a root shell — the following id confirms uid=0(root) (Row 5, T1548.003)._
+_Figure 2: Rows 3–5 — Post-login activity in the labuser SSH session on triceratarget. Discovery (whoami, id, uname -a) confirms an unprivileged user (uid=1001) on Ubuntu (Row 4, T1082/T1033). sudo -l reveals the planted (ALL) NOPASSWD: /usr/bin/find rule, and sudo find /etc/hostname -exec /bin/sh \; breaks out to a root shell — the following id confirms uid=0(root) (Row 5, T1548.003)._
 
-![John hash cracking](../screenshots/04-attacker-view/04-03-john-hash-cracked.png)
+![John hash cracking](../screenshots/03-attacker-view/03-03-john-hash-cracked.png)
 
-_Figure: Row 8 — Offline cracking on Kali. The labuser line is isolated from the merged hashes.txt into labuser.hash, then John cracks it with --format=crypt against lab-wordlist.txt; john --show prints the recovered /etc/shadow entry (labuser:…:/home/labuser:/bin/bash, credential redacted). Runs entirely on Kali — no target or Wazuh telemetry. On-screen clock 17:02 local (Kali clock runs 8h40m fast on a UTC−5 zone — net +3h40m, so subtract 3h40m) ≈ ~13:22 UTC._
+_Figure 3: Row 8 — Offline cracking on Kali. The labuser line is isolated from the merged hashes.txt into labuser.hash, then John cracks it with --format=crypt against lab-wordlist.txt; john --show prints the recovered /etc/shadow entry (labuser:…:/home/labuser:/bin/bash, credential redacted). Runs entirely on Kali — no target or Wazuh telemetry. On-screen clock 17:02 local (Kali clock runs 8h40m fast on a UTC−5 zone — net +3h40m, so subtract 3h40m) ≈ ~13:22 UTC._
 
 ## 6. Cleanup / Restore
 
