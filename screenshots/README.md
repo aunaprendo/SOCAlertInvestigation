@@ -24,19 +24,19 @@ Supporting screenshots for the incident report. The report uses 11 of them as fi
 
 ## 02-analysis: target logs and packet capture
 
-| File                                  | What it shows                                                                                          | Report   |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------ | -------- |
-| `02-01-tshark-packet-list.png`        | First 30 packets: port scan, SSH banner read, then the brute-force connection                          |          |
-| `02-02-tshark-tcp-conversations.png`  | All TCP conversations, including the long SSH session and the port 4444 connections                    | Figure 8 |
-| `02-03-user-info.png`                 | labuser is a normal account (uid 1001); root is uid 0                                                  |          |
-| `02-04-logs-Q7.png`                   | Q7: auditd login and sudo sessions for labuser (session 34)                                            | Figure 5 |
-| `02-05-logs-Q8.png`                   | Q8: journald shows labuser rebooted the host with sudo at 12:44:55                                     |          |
-| `02-06-logs-Q9.png`                   | Q9: auditd list of every program labuser ran, 11:36–12:29                                              |          |
-| `02-07-logs-Q9.png`                   | Q9 continued: cron file `/etc/cron.d/persist` created, and reverse shells to 192.168.128.2:4444        | Figure 6 |
-| `02-08-tshark.png`                    | Scan packets with timestamps, and outbound connections to port 4444                                    | Figure 7 |
-| `02-09-logs-brute-force-attempts.png` | journald: 3 failed passwords and 1 accepted for labuser from 192.168.128.2                             |          |
-| `02-10-logs-labuser-commands.png`     | auditd commands in session 34: recon, `find` to a root shell, copies of passwd and shadow, `scp` out   | Figure 3 |
-| `02-11-Q18.png`                       | Q18: `dpkg -V coreutils rust-coreutils` returns nothing, so the files rootcheck flagged are unmodified |          |
+| File                                 | What it shows                                                                                          | Report   |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------ | -------- |
+| `02-01-tshark-packet-list.png`       | First 30 packets: port scan, SSH banner read, then the brute-force connection                          |          |
+| `02-02-tshark-tcp-conversations.png` | All TCP conversations, including the long SSH session and the port 4444 connections                    | Figure 8 |
+| `02-03-user-info.png`                | labuser is a normal account (uid 1001); root is uid 0                                                  |          |
+| `02-04-logs-Q7.png`                  | Q7: auditd login and sudo sessions for labuser (session 34)                                            | Figure 5 |
+| `02-05-logs-Q8.png`                  | Q8: journald shows labuser rebooted the host with sudo at 12:44:55                                     |          |
+| `02-06-logs-Q9.png`                  | Q9: auditd list of every program labuser ran, 11:36–12:29                                              |          |
+| `02-07-logs-Q9.png`                  | Q9 continued: cron file `/etc/cron.d/persist` created, and reverse shells to 192.168.128.2:4444        | Figure 6 |
+| `02-08-tshark.png`                   | Scan packets with timestamps, and outbound connections to port 4444                                    | Figure 7 |
+| `02-09-logs-Q19.png`                 | journald: 3 failed passwords and 1 accepted for labuser from 192.168.128.2                             |          |
+| `02-10-logs-labuser-commands.png`    | auditd commands in session 34: recon, `find` to a root shell, copies of passwd and shadow, `scp` out   | Figure 3 |
+| `02-11-Q18.png`                      | Q18: `dpkg -V coreutils rust-coreutils` returns nothing, so the files rootcheck flagged are unmodified |          |
 
 ## 03-attacker-view: lab ground truth
 

@@ -35,7 +35,7 @@ _auditd, session 34: `whoami` → `sudo find … -exec /bin/sh` (root) → `cp /
 - **Alert triage:** started from a single level 5 alert, identified why it was worth escalating, and ruled out 20 level 7 false positives
 - **Endpoint investigation:** process execution and session tracking with `ausearch` / `aureport`, plus `journalctl`
 - **Network analysis:** scan, exfiltration and reverse shell traffic with `tshark`; corrected clock drift across sources
-- **Threat hunting:** 18 documented queries across Wazuh, auditd, journald and tshark ([report Appendix A](investigation/report-IR-2026-001.pdf))
+- **Threat hunting:** 19 documented queries across Wazuh, auditd, journald and tshark ([report Appendix A](investigation/report-IR-2026-001.pdf))
 - **MITRE ATT&CK mapping:** 14 techniques across 10 tactics, each tied to evidence
 - **IOC extraction:** network and host indicators with SHA256 hashes
 - **Incident response:** containment, eradication and recovery plan, with the reasoning for the order
