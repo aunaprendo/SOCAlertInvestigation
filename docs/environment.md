@@ -125,12 +125,13 @@ Before publishing screenshots, logs or alert exports, I:
 
 ## 8. Change Log
 
-| Date       | Change                                                         |
-| ---------- | -------------------------------------------------------------- |
-| 2026-12-08 | Initial lab build: three VMs created in UTM (see section 1)    |
-| 2026-12-08 | Installed Wazuh and enrolled the target agent (see section 3)  |
-| 2026-12-09 | Removed internet access from the SIEM (see section 5)          |
-| 2026-12-09 | Verified isolation (see section 5)                             |
-| 2026-12-09 | Baseline snapshots taken (see section 5)                       |
-| 2026-12-10 | Removed duplicate audit.log entry from agent ossec.conf        |
-| 2026-12-11 | Snapshot taken right after exercise 001, before investigation. |
+| Date       | Change                                                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------- |
+| 2026-12-08 | Initial lab build: three VMs created in UTM (see section 1)                                       |
+| 2026-12-08 | Installed Wazuh and enrolled the target agent (see section 3)                                     |
+| 2026-12-09 | Removed internet access from the SIEM (see section 5)                                             |
+| 2026-12-09 | Verified isolation (see section 5)                                                                |
+| 2026-12-09 | Baseline snapshots taken (see section 5)                                                          |
+| 2026-12-10 | Removed duplicate audit.log entry from agent ossec.conf                                           |
+| 2026-12-11 | Snapshot taken right after exercise 001, before investigation, each titled 2026-12-11-post-attack |
+| 2026-12-13 | Restored all VMs to 2026-12-09-baseline                                                           |

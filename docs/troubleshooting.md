@@ -35,7 +35,7 @@ Lab details are in [environment.md](environment.md).
 
 **Problem:** After fixing problem TS-001 I went to check that the wazuh agent was reporting back to the dashboard. When I ran `whoami` and checked the dashboard threats for audits, the timestamps did not align with when I ran the test.
 
-**How I found the cause:** By running `date -u` on all three VMs I determined `triceratarget` was 4 hours behind due to being previously paused. The dashboard stamps each event with the time the SIEM received it, but the raw audit log inside the event carried the target's (wrong) clock, so the two didn't line up. The two didn't line up.
+**How I found the cause:** By running `date -u` on all three VMs I determined `triceratarget` was 4 hours behind due to being previously paused. The dashboard stamps each event with the time the SIEM received it, but the raw audit log inside the event carried the target's (wrong) clock, so the two didn't line up.
 
 **Fix:** Ran a full cold boot on `triceratarget` using `sudo shutdown now`. Then I turned it back on and reran `date -u` on all three VMs, verifying they matched.
 
